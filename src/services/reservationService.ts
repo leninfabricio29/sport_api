@@ -64,6 +64,18 @@ export class ReservationService {
       notes,
     });
 
+    console.log('Creating reservation with data:', {
+      clientId,
+      businessId,
+      fieldId,
+      reservationDate,
+      startTime,
+      endTime,
+      notes,
+      hasPaymentProof: !!paymentImageBuffer,
+    });
+    
+
     await reservation.save();
     const populatedReservation = await reservation.populate([
       { path: 'client', select: 'name email' },
