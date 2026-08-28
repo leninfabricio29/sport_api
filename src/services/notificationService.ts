@@ -50,13 +50,91 @@ export class NotificationService {
     };
 
     // Recipient-specific channel for proper per-user realtime notifications.
-    await pusherClient.trigger(
-      `notifications-${input.recipient}`,
-      'notification:new',
-      payload,
-    );
+    try {
+      await pusherClient.trigger(
+        `notifications-${input.recipient}`,
+        'notification:new',
+        payload,
+      );
+    } catch (pusherErr) {
+      console.warn('Pusher notification delivery warning:', pusherErr);
+    }
+
+    // Try FCM Push Notification if recipient has fcmToken
+    try {
+      const { User } = await import('../models/User');
+      const recipientUser = await User.findById(input.recipient).select('fcmToken');
+      if (recipientUser?.fcmToken) {
+        await sendNotification(recipientUser.fcmToken, {
+          title: 'Actualizacion de Reserva',
+          body: input.data?.message || 'Tienes una nueva notificacion',
+          data: {
+            reservationId: String(input.data?.reservationId || ''),
+            type: String(input.type),
+          },
+        });
+      }
+    } catch (fcmErr) {
+      console.warn('FCM notification delivery warning:', fcmErr);
+    }
 
     return notification;
+  }
+
+  static async getNotificationsForUser(
+    userId: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
+    const skip = (page - 1) * limit;
+    const query = { recipient: userId };
+
+    const notifications = await Notification.find(query)
+      .populate('emitter', 'name')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const total = await Notification.countDocuments(query);
+    const unreadCount = await Notification.countDocuments({
+      recipient: userId,
+      read: false,
+    });
+
+    return {
+      notifications,
+      unreadCount,
+      pagination: {
+        total,
+        page,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  static async markAsRead(notificationId: string, userId: string) {
+    const notification = await Notification.findOneAndUpdate(
+      { _id: notificationId, recipient: userId },
+      { read: true },
+      { new: true }
+    );
+    return notification;
+  }
+
+  static async markAllAsRead(userId: string) {
+    await Notification.updateMany(
+      { recipient: userId, read: false },
+      { read: true }
+    );
+    return { success: true };
+  }
+
+  static async getUnreadCount(userId: string) {
+    const count = await Notification.countDocuments({
+      recipient: userId,
+      read: false,
+    });
+    return { unreadCount: count };
   }
 
   static async notifyReservationCreated(params: {

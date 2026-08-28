@@ -29,4 +29,11 @@ router.post('/profile/change-password',
   UserController.changePassword
 );
 
+// Update FCM token
+router.post('/profile/fcm-token',
+  authenticate,
+  UserController.updateFcmToken
+);
+
 export default router;
+

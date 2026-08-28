@@ -12,6 +12,7 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   phone?: string;
+  fcmToken?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(password: string): Promise<boolean>;
@@ -43,6 +44,7 @@ const userSchema = new Schema<IUser>(
       default: UserRole.CLIENT,
     },
     phone: String,
+    fcmToken: String,
   },
   {
     timestamps: true,

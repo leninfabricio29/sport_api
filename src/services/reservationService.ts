@@ -37,6 +37,28 @@ export class ReservationService {
       throw new AppError(400, 'Field does not belong to specified business');
     }
 
+    // Check for overlapping reservations on the same field and day (PENDING or CONFIRMED)
+    const targetDate = new Date(reservationDate);
+    const startOfDay = new Date(targetDate);
+    startOfDay.setUTCHours(0, 0, 0, 0);
+    const endOfDay = new Date(targetDate);
+    endOfDay.setUTCHours(23, 59, 59, 999);
+
+    const conflictingReservation = await Reservation.findOne({
+      field: fieldId,
+      reservationDate: { $gte: startOfDay, $lte: endOfDay },
+      status: { $in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED] },
+      startTime: { $lt: endTime },
+      endTime: { $gt: startTime },
+    });
+
+    if (conflictingReservation) {
+      throw new AppError(
+        409,
+        'El horario seleccionado ya se encuentra reservado o pendiente de aprobacion',
+      );
+    }
+
     // Check if payment image is provided
     if (!paymentImageBuffer) {
       throw new AppError(400, 'Payment proof image is required');

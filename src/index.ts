@@ -11,6 +11,8 @@ import businessRoutes from './routes/businessRoutes';
 import fieldRoutes from './routes/fieldRoutes';
 import scheduleRoutes from './routes/scheduleRoutes';
 import reservationRoutes from './routes/reservationRoutes';
+import notificationRoutes from './routes/notificationRoutes';
+import adminRoutes from './routes/adminRoutes';
 
 const app: Application = express();
 
@@ -30,6 +32,8 @@ app.use('/api/businesses', businessRoutes);
 app.use('/api/fields', fieldRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/reservations', reservationRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 
 /**
  * Health check endpoint
@@ -67,11 +71,11 @@ const startServer = async () => {
     // Start server
     const port = config.port || 3000;
     app.listen(port, () => {
-      console.log(`🚀 Server running on port ${port}`);
-      console.log(`📝 Environment: ${config.nodeEnv}`);
+      console.log(`Server running on port ${port}`);
+      console.log(`Environment: ${config.nodeEnv}`);
     });
   } catch (error) {
-    console.error('❌ Failed to start server:', error);
+    console.error('Failed to start server:', error);
     process.exit(1);
   }
 };

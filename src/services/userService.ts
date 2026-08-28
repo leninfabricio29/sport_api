@@ -86,4 +86,22 @@ export class UserService {
 
     return { message: 'Password changed successfully' };
   }
+
+  /**
+   * Update user FCM push token
+   */
+  static async updateFcmToken(userId: string, fcmToken: string) {
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { fcmToken },
+      { new: true }
+    );
+
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    return user;
+  }
 }
+

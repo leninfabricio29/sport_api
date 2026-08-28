@@ -70,4 +70,27 @@ export class UserController {
       });
     },
   );
+
+  /**
+   * Update FCM token
+   * POST /api/profile/fcm-token
+   */
+  static updateFcmToken = asyncHandler(
+    async (req: Request, res: Response, next: NextFunction) => {
+      const { fcmToken } = req.body;
+      if (!fcmToken) {
+        return res.status(400).json({
+          success: false,
+          message: 'fcmToken is required',
+        });
+      }
+
+      await UserService.updateFcmToken(req.user!.id, fcmToken);
+
+      res.status(200).json({
+        success: true,
+        message: 'FCM token updated successfully',
+      });
+    },
+  );
 }
